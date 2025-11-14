@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alarma - Proyecto Alarma</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { padding-top: 1rem; }
+    .status-badge { font-size: 1rem; }
+    .log { max-height: 200px; overflow:auto; background:#f8f9fa; padding: 0.5rem; border-radius: 0.25rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="navbar navbar-light bg-light mb-3">
+      <a class="navbar-brand" href="#">Proyecto Alarma</a>
+      <div>
+        <a class="btn btn-sm btn-outline-primary" href="/usuarios/login">Cerrar sesión</a>
+      </div>
+    </nav>
+
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card mb-3">
+          <div class="card-body">
+            <h5 class="card-title">Estado de la alarma</h5>
+            <p>
+              <span id="badgeArmed" class="badge status-badge bg-secondary">Cargando...</span>
+              <span id="badgeTriggered" class="badge status-badge bg-secondary">---</span>
+            </p>
+
+            <div class="d-flex gap-2 mb-2">
+              <button id="btnToggle" class="btn btn-primary">Armar / Desarmar</button>
+              <button id="btnTrigger" class="btn btn-danger">Simular disparo</button>
+              <button id="btnReset" class="btn btn-warning">Reset alarma</button>
+            </div>
+
+            <p class="small text-muted">La acción "Simular disparo" sólo funciona si la alarma está armada.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card mb-3">
+          <div class="card-body">
+            <h5 class="card-title">Controles adicionales</h5>
+            <p>Opciones para integraciones futuras: cámara, notificaciones push, SMS, etc.</p>
+            <p class="text-muted small">Esto es una demo con estado en memoria. Para producción persiste en BD.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body">
+            <h6>Consola</h6>
+            <pre id="console" style="height:200px;overflow:auto;background:#111;color:#bcd;padding:0.5rem;border-radius:4px"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NUEVA FILA: Eventos recientes como fila completa debajo de las alarmas -->
+    <div class="row mt-3">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-body">
+            <h6>Eventos recientes</h6>
+            <div id="log" class="log"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Estado y elementos
+    const badgeArmed = document.getElementById('badgeArmed');
+    const badgeTriggered = document.getElementById('badgeTriggered');
+    const btnToggle = document.getElementById('btnToggle');
+    const btnTrigger = document.getElementById('btnTrigger');
+    const btnReset = document.getElementById('btnReset');
+    const logDiv = document.getElementById('log');
+    const consolePre = document.getElementById('console');
+
+    let pollInterval = 2000;
+    let pollTimer = null;
+    let alarmAudio = null;
+    let audioRunning = false;
+
+    function log(msg) {
+      const now = new Date().toLocaleTimeString();
+      logDiv.innerHTML = `<div>[${now}] ${msg}</div>` + logDiv.innerHTML;
+      consolePre.textContent = `[${now}] ${msg}\n` + consolePre.textContent;
+    }
+
+    // WebAudio simple para tono de alarma
+    let audioCtx, oscillator, gainNode;
+    function startAlarmSound() {
+      if (audioRunning) return;
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        oscillator = audioCtx.createOscillator();
+        gainNode = audioCtx.createGain();
+        oscillator.type = 'sawtooth';
+        oscillator.frequency.setValueAtTime(880, audioCtx.currentTime); // Hz
+        gainNode.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        oscillator.start();
+
+        // ramp up
+        gainNode.gain.exponentialRampToValueAtTime(0.4, audioCtx.currentTime + 0.2);
+        audioRunning = true;
+      } catch (e) {
+        console.error('Audio not available', e);
+      }
+    }
+    function stopAlarmSound() {
+      if (!audioRunning) return;
+      try {
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.2);
+        setTimeout(() => {
+          try { oscillator.stop(); audioCtx.close(); } catch(e){/*ignore*/ }
+          audioRunning = false;
+        }, 300);
+      } catch (e) {
+        audioRunning = false;
+      }
+    }
+
+    // Actualiza UI desde estado
+    function updateUI(state) {
+      badgeArmed.className = 'badge status-badge ' + (state.armed ? 'bg-success' : 'bg-secondary');
+      badgeArmed.textContent = state.armed ? 'ARMADA' : 'DESARMADA';
+
+      if (state.triggered) {
+        badgeTriggered.className = 'badge status-badge bg-danger';
+        badgeTriggered.textContent = 'DISPARADA';
+        startAlarmSound();
+      } else {
+        badgeTriggered.className = 'badge status-badge bg-secondary';
+        badgeTriggered.textContent = 'OK';
+        stopAlarmSound();
+      }
+
+      if (state.lastEvent) {
+        log(`Último evento: ${state.lastEvent.type} @ ${new Date(state.lastEvent.at).toLocaleString()}`);
+      }
+    }
+
+    // Llamadas API
+    async function apiGET(path) {
+      const r = await fetch(path, { credentials: 'same-origin' });
+      return r.json();
+    }
+    async function apiPOST(path, body = {}) {
+      const r = await fetch(path, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(body),
+        credentials: 'same-origin'
+      });
+      return r.json();
+    }
+
+    // Polling
+    async function pollStatus() {
+      try {
+        const res = await apiGET('/usuarios/alarma/status');
+        if (res && res.ok && res.state) updateUI(res.state);
+      } catch (e) {
+        console.error('Poll error', e);
+      } finally {
+        pollTimer = setTimeout(pollStatus, pollInterval);
+      }
+    }
+
+    // Botones
+    btnToggle.addEventListener('click', async () => {
+      try {
+        const res = await apiPOST('/usuarios/alarma/toggle');
+        if (res.ok) updateUI(res.state);
+      } catch (e) { console.error(e); }
+    });
+
+    btnTrigger.addEventListener('click', async () => {
+      try {
+        const res = await apiPOST('/usuarios/alarma/trigger', { source: 'manual-test' });
+        if (!res.ok) {
+          log('No se pudo disparar: ' + (res.message || 'error'));
+        } else updateUI(res.state);
+      } catch (e) { console.error(e); }
+    });
+
+    btnReset.addEventListener('click', async () => {
+      try {
+        const res = await apiPOST('/usuarios/alarma/reset');
+        if (res.ok) updateUI(res.state);
+      } catch (e) { console.error(e); }
+    });
+
+    // Inicializar
+    pollStatus(); // arranca polling
+    window.addEventListener('beforeunload', () => { if (pollTimer) clearTimeout(pollTimer); stopAlarmSound(); });
+  </script>
+</body>
+</html>

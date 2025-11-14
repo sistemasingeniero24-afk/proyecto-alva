@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>MedicApp | Iniciar sesión o Crear cuenta</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f0f2f5;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+    .logo {
+      color: #1877f2;
+      font-size: 3em;
+      font-weight: bold;
+      margin-top: 2em;
+      margin-bottom: 0.2em;
+      letter-spacing: -2px;
+      text-shadow: 1px 1px 2px #cce0ff;
+    }
+    .desc {
+      color: #1c1e21;
+      font-size: 1.2em;
+      margin-bottom: 2em;
+      text-align: center;
+      max-width: 400px;
+    }
+    .main-box {
+      background: #fff;
+      padding: 2.5em 2em 2em 2em;
+      border-radius: 10px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+      min-width: 350px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 2em;
+    }
+    .tab-btns {
+      display: flex;
+      width: 100%;
+      margin-bottom: 1.5em;
+      gap: 1em;
+      justify-content: center;
+    }
+    .tab-btn {
+      flex: 1;
+      background: #e4e6eb;
+      color: #1877f2;
+      border: none;
+      padding: 0.8em 0;
+      border-radius: 6px 6px 0 0;
+      font-size: 1.1em;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .tab-btn.active {
+      background: #1877f2;
+      color: #fff;
+    }
+    form {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2em;
+      margin-bottom: 0.5em;
+    }
+    input[type="email"], input[type="password"] {
+      padding: 1em;
+      border: 1px solid #dddfe2;
+      border-radius: 6px;
+      font-size: 1em;
+      background: #f5f6fa;
+      outline: none;
+      transition: border 0.2s;
+    }
+    input[type="email"]:focus, input[type="password"]:focus {
+      border: 1.5px solid #1877f2;
+    }
+    .main-btn {
+      background: #1877f2;
+      color: #fff;
+      border: none;
+      padding: 1em;
+      border-radius: 6px;
+      font-size: 1.1em;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 0.5em;
+      transition: background 0.2s;
+    }
+    .main-btn:hover {
+      background: #166fe5;
+    }
+    .note {
+      font-size: 0.95em;
+      color: #606770;
+      margin-bottom: 1em;
+      text-align: center;
+    }
+    .error-msg {
+      color: #d93025;
+      background: #fbe9e7;
+      border-radius: 5px;
+      padding: 0.7em;
+      margin-bottom: 0.5em;
+      text-align: center;
+      display: none;
+    }
+    @media (max-width: 500px) {
+      .main-box { min-width: 90vw; }
+      .logo { font-size: 2em; }
+    }
+  </style>
+  <!-- Firebase client SDK -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js';
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js';
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDGOCZBCI_45zhpPqfHxpw7c_TvwjPtwck",
+      authDomain: "alarma-01-b3d48.firebaseapp.com",
+      projectId: "alarma-01-b3d48",
+      storageBucket: "alarma-01-b3d48.firebasestorage.app",
+      messagingSenderId: "457115176287",
+      appId: "1:457115176287:web:5ffbeb493913ba7791baea"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    // Expose small helpers to the non-module script
+    window.firebaseAuth = auth;
+    window.firebaseSignIn = async (email, password) => await signInWithEmailAndPassword(auth, email, password);
+    window.firebaseRegister = async (email, password) => await createUserWithEmailAndPassword(auth, email, password);
+    window.firebaseGetIdToken = async (user) => await user.getIdToken();
+  </script>
+
+  <script>
+    function mostrar(tab) {
+      document.getElementById('form-login').style.display = tab === 'login' ? 'flex' : 'none';
+      document.getElementById('form-registro').style.display = tab === 'registro' ? 'flex' : 'none';
+      document.getElementById('btn-login').classList.toggle('active', tab === 'login');
+      document.getElementById('btn-registro').classList.toggle('active', tab === 'registro');
+      document.getElementById('error-msg').style.display = 'none';
+    }
+    window.onload = function() {
+      mostrar('login');
+    }
+    function mostrarError(msg) {
+      var err = document.getElementById('error-msg');
+      err.innerText = msg;
+      err.style.display = 'block';
+    }
+    function validarGmail(input) {
+      return /@gmail\.com\s*$/i.test(input.value);
+    }
+  async function handleLogin(e) {
+      if (!validarGmail(e.target.correo)) {
+        mostrarError('Solo se permiten correos @gmail.com');
+        e.preventDefault();
+        return;
+      }
+      e.preventDefault();
+      // Try Firebase sign-in first
+      try {
+        const { correo, contrasena } = Object.fromEntries(new FormData(e.target));
+        const userCredential = await window.firebaseSignIn(correo, contrasena);
+        const idToken = await window.firebaseGetIdToken(userCredential.user);
+
+        // Create a hidden form and submit it to /usuarios/login so the browser follows
+        // the server-side redirection to /alarmas automatically (option 1).
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/usuarios/login';
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'idToken';
+        input.value = idToken;
+        form.appendChild(input);
+        document.body.appendChild(form);
+        form.submit();
+
+      } catch (fbErr) {
+        // fallback to legacy server-side login via normal form submit
+        try {
+          // submit the existing form to let server handle email/password login
+          e.target.submit();
+        } catch (err) {
+          mostrarError('Error al iniciar sesión');
+        }
+      }
+    }
+  async function handleRegistro(e) {
+      if (!validarGmail(e.target.correo)) {
+        mostrarError('Solo se permiten correos @gmail.com');
+        e.preventDefault();
+        return;
+      }
+      e.preventDefault();
+      // Try Firebase register
+      try {
+  const { correo, contrasena } = Object.fromEntries(new FormData(e.target));
+  const userCredential = await window.firebaseRegister(correo, contrasena);
+  const idToken = await window.firebaseGetIdToken(userCredential.user);
+        // optionally inform server about new user or proceed
+        alert('Registro exitoso (Firebase)');
+        location.reload();
+  } catch (fbErr) {
+        // fallback to server-side register
+        try {
+          const res = await fetch('/usuarios/register', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(e.target)) });
+          const text = await res.text();
+          if (res.ok) {
+            alert(text);
+            location.reload();
+          } else {
+            mostrarError(text);
+          }
+        } catch (err) {
+          mostrarError('Error al registrar');
+        }
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="logo">MedicApp</div>
+  <div class="desc">
+    MedicApp te ayuda a recordar tus medicinas y cuidar tu salud.<br>
+    <span style="font-size:0.9em;color:#606770;">(Solo para registro de usuarios Gmail)</span>
+  </div>
+  <div class="main-box">
+    <div class="tab-btns">
+      <button id="btn-login" class="tab-btn" onclick="mostrar('login')" type="button">Iniciar sesión</button>
+      <button id="btn-registro" class="tab-btn" onclick="mostrar('registro')" type="button">Crear cuenta nueva</button>
+    </div>
+    <div id="error-msg" class="error-msg"></div>
+    <!-- Login -->
+    <form id="form-login" action="/usuarios/login" method="POST" onsubmit="handleLogin(event)">
+      <input type="email" name="correo" placeholder="Correo electrónico Gmail" required pattern=".+@gmail\.com">
+      <input type="password" name="contrasena" placeholder="Contraseña" required>
+      <button class="main-btn" type="submit">Iniciar sesión</button>
+    </form>
+    <!-- Registro -->
+    <form id="form-registro" action="/usuarios/register" method="POST" onsubmit="handleRegistro(event)">
+      <input type="email" name="correo" placeholder="Correo electrónico Gmail" required pattern=".+@gmail\.com">
+      <input type="password" name="contrasena" placeholder="Contraseña" required>
+      <button class="main-btn" type="submit">Crear cuenta</button>
+    </form>
+    <div class="note">
+      Solo se permiten correos @gmail.com
+    </div>
+  </div>
+</body>
+</html>

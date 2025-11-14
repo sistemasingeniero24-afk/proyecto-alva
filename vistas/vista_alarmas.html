@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mis Alarmas</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f2f2f2; margin: 0; }
+    h1 { color: #333; margin-top: 2em; text-align: center; }
+    .container-main { max-width: 1200px; margin: 0 auto; padding: 0 1em; }
+    .hero { text-align: center; margin-bottom: 2em; }
+    .subtitle { color: #666; font-size: 1.2em; margin-top: 0.5em; }
+    .grid { display: grid; grid-template-columns: 1fr 300px; gap: 1.5em; }
+    .card { background: #fff; padding: 2em; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    label { font-weight: 600; margin-top: 1em; display: block; }
+    input[type="text"], input[type="date"], input[type="time"] { padding: 0.7em; border: 1px solid #ccc; border-radius: 4px; font-size: 1em; width: 100%; }
+    button { background: #007bff; color: #fff; border: none; padding: 0.7em; border-radius: 4px; font-size: 1em; cursor: pointer; transition: background 0.2s; width: 100%; }
+    button:hover { background: #0056b3; }
+    h2 { color: #444; margin-bottom: 0.5em; }
+    ul#listaAlarmas { list-style: none; padding: 0; margin: 0; }
+    ul#listaAlarmas li { background: #fff; margin-bottom: 0.7em; padding: 1em; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); display: flex; justify-content: space-between; align-items: center; }
+    ul#listaAlarmas li .info { flex: 1; }
+    ul#listaAlarmas li .del { background: #dc3545; color: #fff; padding: 0.5em 1em; border-radius: 4px; border: none; cursor: pointer; margin-left: 1em; }
+    ul#listaAlarmas li .del:hover { background: #a71d2a; }
+    /* Banner */
+    #alarmaBanner { display: none; position: fixed; left: 0; right: 0; top: 0; background: #dc3545; color: #fff; padding: 1rem; text-align: center; z-index: 9999; }
+    #alarmaBanner button { margin-left: 1rem; padding: 0.5rem 1rem; background: #fff; color: #dc3545; border: none; border-radius: 4px; cursor: pointer; }
+    /* Animaciones */
+    .fade-in { animation: fadeIn 0.5s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    /* Estilos adicionales para el nuevo layout */
+    .empty { text-align: center; color: #999; padding: 2em 0; }
+    .badge-time { background: #e9ecef; padding: 0.2em 0.5em; border-radius: 12px; font-size: 0.9em; margin-right: 0.5em; }
+    .alarm-item { position: relative; padding: 1em; border-radius: 8px; background: #fff; margin-bottom: 1em; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .alarm-info { flex: 1; }
+    .alarm-title { font-weight: 600; font-size: 1.1em; }
+    .alarm-meta { color: #666; font-size: 0.9em; display: flex; align-items: center; }
+    .actions { display: flex; align-items: center; }
+    .btn-danger { background: #dc3545; color: #fff; border: none; padding: 0.5em 1em; border-radius: 4px; cursor: pointer; transition: background 0.2s; }
+    .btn-danger:hover { background: #c82333; }
+  </style>
+</head>
+<body>
+  <!-- Reemplaza la zona principal por esta estructura (formulario + lista abajo en móviles) -->
+  <div class="container-main">
+    <div class="hero">
+      <h1>Alarmas de Medicinas ⏰</h1>
+      <div class="subtitle">Gestiona tus recordatorios — cambia el ancho para ver el responsive</div>
+    </div>
+
+    <div class="grid">
+      <!-- Formulario (card-form) -->
+      <section class="card card-form">
+        <form id="formAlarma" novalidate>
+          <label for="medicina">Nombre de la medicina</label>
+          <input type="text" id="medicina" name="medicina" placeholder="Nombre de la medicina" required>
+
+          <label for="fecha">Fecha</label>
+          <input type="date" id="fecha" name="fecha" required>
+
+          <label for="hora">Hora</label>
+          <input type="time" id="hora" name="hora" required>
+
+          <button class="btn" type="submit">Guardar Alarma</button>
+        </form>
+      </section>
+
+      <!-- Panel lateral / lista (card-list) — en desktop a la derecha, en móvil pasa abajo -->
+      <aside class="card card-list">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Mis alarmas</div>
+            <div class="panel-sub">Próximas tomas y historial</div>
+          </div>
+          <div class="stats">
+            <div class="stat" id="totalAlarms">0</div>
+            <div class="stat" id="upcomingCount">0 próximas</div>
+          </div>
+        </div>
+
+        <div class="list" id="listaContainer">
+          <ul id="listaAlarmas" class="list"></ul>
+        </div>
+      </aside>
+    </div>
+
+    <div class="footer">© Proyecto Alarma</div>
+  </div>
+
+  <!-- audio y scripts (mantener existentes) -->
+  <audio id="sonidoAlarma" src="/usuarios/sonido/alarma.wav" preload="auto"></audio>
+
+  <!-- Firebase libs (ya existentes) -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+
+  <script>
+    // Firebase init (usa tu config)
+    const firebaseConfig = {
+      apiKey: "AIzaSyDGOCZBCI_45zhpPqfHxpw7c_TvwjPtwck",
+      authDomain: "alarma-01-b3d48.firebaseapp.com",
+      databaseURL: "https://alarma-01-b3d48-default-rtdb.firebaseio.com",
+      projectId: "alarma-01-b3d48",
+      storageBucket: "alarma-01-b3d48.firebasestorage.app",
+      messagingSenderId: "457115176287",
+      appId: "1:457115176287:web:5ffbeb493913ba7791baea"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+
+    // Elementos (asegúrate de que coincidan con el DOM modificado)
+    const form = document.getElementById('formAlarma');
+    const lista = document.getElementById('listaAlarmas');
+    const totalAlarmsEl = document.getElementById('totalAlarms');
+    const upcomingCountEl = document.getElementById('upcomingCount');
+    const sonido = document.getElementById('sonidoAlarma');
+
+    // UID del usuario actual (se rellena tras auth)
+    let currentUserUid = null;
+
+    // helpers API que incluyen header X-User-Id
+    async function apiGet(path){
+      const headers = currentUserUid ? { 'X-User-Id': currentUserUid } : {};
+      const r = await fetch(path, { credentials: 'same-origin', headers });
+      return r.json();
+    }
+    async function apiPost(path, body){
+      const headers = { 'Content-Type':'application/json' };
+      if (currentUserUid) headers['X-User-Id'] = currentUserUid;
+      const r = await fetch(path, {
+        method:'POST',
+        headers,
+        body: JSON.stringify(body),
+        credentials:'same-origin'
+      });
+      return r.json();
+    }
+
+    // Autenticación: asegurar que el usuario esté logueado antes de mostrar alarmas
+    auth.onAuthStateChanged(async (user) => {
+      if (!user) {
+        // no autenticado: redirect al login
+        window.location.href = '/usuarios/login';
+        return;
+      }
+      currentUserUid = user.uid;
+      // cargar y arrancar lógica tras tener UID
+      await initAfterAuth();
+    });
+
+    // Código que depende de currentUserUid
+    let latestAlarms = [];
+    const ACK_KEY = 'alarmas_ack_' // we'll suffix with uid to keep ack per user
+    function getAcked(){ try{ return JSON.parse(localStorage.getItem(ACK_KEY + currentUserUid) || '[]'); }catch(e){return [];} }
+    function ackAlarm(id){ const s=getAcked(); if(!s.includes(id)){ s.push(id); localStorage.setItem(ACK_KEY + currentUserUid, JSON.stringify(s)); } }
+    function isAcked(id){ return getAcked().includes(id); }
+
+    async function fetchList(){
+      try{
+        const res = await apiGet('/usuarios/alarmas/list');
+        if(res && res.ok){ latestAlarms = res.alarmas || []; renderList(latestAlarms); }
+      }catch(e){ console.error('Error al obtener lista:', e); }
+    }
+
+    // renderList compacto (asegúrate de que este código reemplace al renderList anterior)
+    function renderList(items){
+      lista.innerHTML = '';
+      const now = Date.now();
+
+      // stats
+      totalAlarmsEl.textContent = (items && items.length) ? `${items.length} total` : '0';
+      const upcoming = (items || []).filter(a => new Date(a.at).getTime() > now).length;
+      upcomingCountEl.textContent = `${upcoming} próximas`;
+
+      if(!items || items.length === 0){
+        lista.innerHTML = '<li class="empty">No hay alarmas guardadas.</li>';
+        return;
+      }
+
+      items.slice().reverse().forEach(a=>{
+        const li = document.createElement('li');
+        li.className = 'alarm-item fade-in';
+
+        const info = document.createElement('div');
+        info.className = 'alarm-info';
+
+        const title = document.createElement('div');
+        title.className = 'alarm-title';
+        title.textContent = a.medicina || 'Sin nombre';
+
+        const meta = document.createElement('div');
+        meta.className = 'alarm-meta';
+        const atLocal = new Date(a.at).toLocaleString();
+        const timeBadge = document.createElement('span');
+        timeBadge.className = 'badge-time';
+        timeBadge.textContent = `${a.hora} • ${a.fecha}`;
+        const when = document.createElement('span');
+        when.style.opacity = '.85';
+        when.textContent = atLocal;
+
+        meta.appendChild(timeBadge);
+        meta.appendChild(when);
+
+        info.appendChild(title);
+        info.appendChild(meta);
+
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+        const btnDel = document.createElement('button');
+        btnDel.className = 'btn-danger';
+        btnDel.textContent = 'Eliminar';
+        btnDel.addEventListener('click', async () => {
+          try {
+            await apiPost('/usuarios/alarmas/delete', { id: a.id });
+            await fetchList();
+          } catch (e) { console.error(e); }
+        });
+
+        actions.appendChild(btnDel);
+
+        li.appendChild(info);
+        li.appendChild(actions);
+        lista.appendChild(li);
+      });
+    }
+
+    // Crear alarma (incluye currentUserUid en header)
+    form.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const medicina = document.getElementById('medicina').value.trim();
+      const fecha = document.getElementById('fecha').value;
+      const hora = document.getElementById('hora').value;
+      if(!medicina || !fecha || !hora){ alert('Completa todos los campos.'); return; }
+      try{
+        const res = await apiPost('/usuarios/alarmas/crear',{ medicina, fecha, hora });
+        if(res && res.ok){ form.reset(); await fetchList(); } else { alert((res && res.message) || 'Error al guardar alarma.'); }
+      }catch(err){ console.error(err); alert('Error al comunicarse con el servidor.'); }
+    });
+
+    // Alarma: reproducir audio cuando llega la hora (sin UI), mantener ack por usuario
+    let currentPlayingId = null;
+    async function startAlarmFor(a){
+      if(!a || currentPlayingId === a.id || isAcked(a.id)) return;
+      currentPlayingId = a.id;
+      sonido.loop = true;
+      try { await sonido.play(); } catch(e){ console.warn('Autoplay bloqueado, espera interacción.'); }
+    }
+    function stopCurrentAlarm(){ try{ sonido.pause(); sonido.currentTime = 0; }catch(e){} if(currentPlayingId) ackAlarm(currentPlayingId); currentPlayingId = null; }
+    window.addEventListener('click', () => { if(currentPlayingId) stopCurrentAlarm(); });
+
+    async function checkDueAlarms(){
+      try{
+        const now = Date.now();
+        for(const a of latestAlarms){
+          const at = new Date(a.at).getTime();
+          if(at <= now && !isAcked(a.id)){
+            await startAlarmFor(a);
+            break;
+          }
+        }
+      }catch(e){ console.error('checkDueAlarms error', e); }
+    }
+
+    // Inicialización que corre después de tener currentUserUid
+    async function initAfterAuth(){
+      await fetchList();
+      setInterval(fetchList, 20000);
+      setInterval(checkDueAlarms, 5000);
+      checkDueAlarms();
+    }
+  </script>
+</body>
+</html>

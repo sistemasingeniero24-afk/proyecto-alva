@@ -1,0 +1,24 @@
+[
+  {
+    "id": 1,
+    "usuario_id": "slGvT2bmo7Y93gWcvpc0UyQqVWs1",
+    "medicina": "paracetamol",
+    "fecha": "2025-10-03",
+    "hora": "16:54"
+  },
+  {
+    "id": 2,
+    "usuario_id": "slGvT2bmo7Y93gWcvpc0UyQqVWs1",
+    "medicina": "paracetamol",
+    "fecha": "2025-10-03",
+    "hora": "17:01"
+  },
+  {
+    "id": "mhb5rvoq7l4k8w",
+    "medicina": "naproceno",
+    "fecha": "2025-10-28",
+    "hora": "17:49",
+    "at": "2025-10-28T22:49:00.000Z",
+    "createdAt": "2025-10-28T22:48:56.618Z"
+  }
+]

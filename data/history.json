@@ -1,0 +1,89 @@
+[
+  {
+    "at": "2025-10-28T22:48:56.618Z",
+    "type": "create",
+    "alarma": {
+      "id": "mhb5rvoq7l4k8w",
+      "medicina": "naproceno",
+      "fecha": "2025-10-28",
+      "hora": "17:49",
+      "at": "2025-10-28T22:49:00.000Z",
+      "createdAt": "2025-10-28T22:48:56.618Z"
+    }
+  },
+  {
+    "at": "2025-10-28T22:48:47.923Z",
+    "type": "delete",
+    "id": 3,
+    "removed": [
+      {
+        "id": 3,
+        "usuario_id": "slGvT2bmo7Y93gWcvpc0UyQqVWs1",
+        "medicina": "paracetamol",
+        "fecha": "2025-10-07",
+        "hora": "16:16"
+      }
+    ],
+    "atDeleted": "2025-10-28T22:48:47.923Z"
+  },
+  {
+    "at": "2025-10-28T22:48:46.287Z",
+    "type": "delete",
+    "id": 7,
+    "removed": [
+      {
+        "id": 7,
+        "usuario_id": "slGvT2bmo7Y93gWcvpc0UyQqVWs1",
+        "medicina": "paracetamol",
+        "fecha": "2025-10-10",
+        "hora": "15:15"
+      }
+    ],
+    "atDeleted": "2025-10-28T22:48:46.287Z"
+  },
+  {
+    "at": "2025-10-28T22:48:45.220Z",
+    "type": "delete",
+    "id": 6,
+    "removed": [
+      {
+        "id": 6,
+        "usuario_id": "slGvT2bmo7Y93gWcvpc0UyQqVWs1",
+        "medicina": "paracetamol",
+        "fecha": "2025-10-10",
+        "hora": "15:04"
+      }
+    ],
+    "atDeleted": "2025-10-28T22:48:45.220Z"
+  },
+  {
+    "at": "2025-10-28T22:48:44.538Z",
+    "type": "delete",
+    "id": 4,
+    "removed": [
+      {
+        "id": 4,
+        "usuario_id": "slGvT2bmo7Y93gWcvpc0UyQqVWs1",
+        "medicina": "naproceno",
+        "fecha": "2025-10-07",
+        "hora": "16:58"
+      }
+    ],
+    "atDeleted": "2025-10-28T22:48:44.538Z"
+  },
+  {
+    "at": "2025-10-28T22:48:43.734Z",
+    "type": "delete",
+    "id": 5,
+    "removed": [
+      {
+        "id": 5,
+        "usuario_id": "slGvT2bmo7Y93gWcvpc0UyQqVWs1",
+        "medicina": "naproceno",
+        "fecha": "2025-10-07",
+        "hora": "17:03"
+      }
+    ],
+    "atDeleted": "2025-10-28T22:48:43.734Z"
+  }
+]

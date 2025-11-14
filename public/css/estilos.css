@@ -1,0 +1,275 @@
+:root {
+  --bg-1: #f0f6ff;
+  --bg-2: #eef2ff;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #6b7280;
+  --accent: #5b4bfa;
+  --accent-2: #00c1a3;
+  --danger: #ef4444;
+  --glass: rgba(255,255,255,0.65);
+  --shadow: 0 8px 30px rgba(15,23,42,0.08);
+  --radius: 12px;
+}
+
+/* Base */
+* { box-sizing: border-box; }
+html,body { height: 100%; }
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  color: var(--text);
+  background: linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 100%);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Container principal centrado */
+.container-main {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+/* Hero / header */
+.hero {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap: 12px;
+  padding: 18px;
+  margin-bottom: 18px;
+  border-radius: calc(var(--radius) + 4px);
+  background: linear-gradient(90deg, rgba(91,75,250,0.95), rgba(0,193,163,0.95));
+  color: white;
+  box-shadow: var(--shadow);
+}
+.hero h1 { margin:0; font-size:1.25rem; font-weight:700; letter-spacing:0.2px; }
+.hero .subtitle { font-size:0.95rem; opacity:0.95; }
+
+/* Grid layout for form + list on wide screens */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  gap: 20px;
+  align-items: start;
+}
+
+/* tarjeta lateral con diseño agradable (no forzamos posición globalmente) */
+.card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 260px;
+  padding: 16px;
+  box-sizing: border-box;
+  align-items: stretch;
+  border-left: 4px solid rgba(91,75,250,0.9);
+  background: linear-gradient(180deg, rgba(255,255,255,0.95), var(--card));
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+
+/* Header dentro de la sidebar */
+.card-list .panel-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding-bottom:6px;
+  border-bottom: 1px solid rgba(15,23,42,0.04);
+}
+.card-list .panel-title { font-weight:700; color:var(--text); font-size:1.05rem; }
+.card-list .panel-sub { color:var(--muted); font-size:0.9rem; }
+
+/* Mini-stats area */
+.card-list .stats { display:flex; gap:10px; margin-top:8px; flex-wrap:wrap; }
+.card-list .stat {
+  background: linear-gradient(90deg, rgba(91,75,250,0.06), rgba(0,193,163,0.02));
+  padding:8px 10px;
+  border-radius:8px;
+  font-weight:700;
+  color:var(--text);
+  font-size:0.95rem;
+  border: 1px solid rgba(15,23,42,0.03);
+}
+
+/* Lista dentro de la sidebar */
+.card-list .list { margin-top:8px; }
+
+/* Cards / forms */
+.card {
+  background: linear-gradient(180deg, var(--glass), #fff);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+/* Form */
+form {
+  display:flex;
+  flex-direction:column;
+  gap: 12px;
+  margin: 0;
+}
+label { font-weight:600; color:var(--muted); font-size:0.95rem; }
+input[type="text"], input[type="date"], input[type="time"], textarea, select {
+  width:100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(15,23,42,0.06);
+  background: #fff;
+  font-size: 1rem;
+  color: var(--text);
+}
+input:focus, textarea:focus, select:focus { outline: none; box-shadow: 0 4px 18px rgba(91,75,250,0.08); border-color: rgba(91,75,250,0.2); }
+
+/* Buttons */
+.btn {
+  display:inline-block;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  color: #fff;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow: 0 8px 22px rgba(91,75,250,0.12);
+  transition: transform .12s ease, box-shadow .12s ease, opacity .12s;
+}
+.btn:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(91,75,250,0.14); }
+
+/* Secondary / danger */
+.btn-danger {
+  background: linear-gradient(90deg, #FF7A7A, #ef4444);
+  box-shadow: 0 8px 18px rgba(239,68,68,0.12);
+}
+
+/* Alarm list */
+.list {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.alarm-item {
+  display:flex;
+  gap:8px;
+  align-items:center;
+  justify-content:space-between;
+  padding: 8px;               /* reducido */
+  border-radius: 10px;       /* algo más pequeño */
+  background: var(--card);
+  box-shadow: 0 6px 12px rgba(12,12,20,0.035); /* sombra más ligera */
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.alarm-item:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(12,12,20,0.05); }
+
+.alarm-info { flex:1; min-width:0; }
+.alarm-title { font-weight:700; margin-bottom:4px; color:var(--text); font-size:0.95rem; } /* tamaño reducido */
+.alarm-meta { display:flex; gap:8px; align-items:center; font-size:0.85rem; color:var(--muted); }
+
+.badge-time {
+  background: linear-gradient(90deg, rgba(91,75,250,0.05), rgba(0,193,163,0.03));
+  color: var(--text);
+  padding: 6px 10px;   /* reducido */
+  border-radius: 999px;
+  font-weight:700;
+  font-size:0.85rem;   /* reducido */
+  border: 1px solid rgba(15,23,42,0.03);
+}
+
+/* Small actions area */
+.actions { display:flex; gap:10px; align-items:center; }
+
+/* Empty state */
+.empty {
+  padding: 14px;
+  border-radius: 10px;
+  background: linear-gradient(180deg,#fff,#fbfdff);
+  text-align:center;
+  color:var(--muted);
+}
+
+/* Footer */
+.footer { margin-top: 24px; text-align:center; color:var(--muted); font-size:0.9rem; }
+
+/* Responsive adjustments */
+@media (max-width: 980px) {
+  /* grid colapsa a una columna */
+  .grid { 
+    grid-template-columns: 1fr; 
+    gap: 16px;
+    margin: 0;
+  }
+
+  /* SOLO en pantallas <= 980px forzamos que la tarjeta de lista ocupe toda la fila */
+  .card-list {
+    grid-column: 1 / -1;
+    border-left: none; /* quitar acento lateral en móvil */
+    border-top: 4px solid rgba(91,75,250,0.9); /* opcional: acento arriba en móvil */
+    padding-top: 12px;
+  }
+
+  /* ajustar container y hero para tablet */
+  .container-main { padding: 14px; }
+  .hero { flex-direction: column; align-items:flex-start; gap:10px; padding: 14px; border-radius: 10px; }
+
+  /* items apilados y acciones al final */
+  .alarm-item { flex-direction: column; align-items:flex-start; gap:10px; padding: 14px; }
+  .actions { width:100%; justify-content: flex-end; }
+
+  /* botones full width en tablet para mejor interacción táctil */
+  .btn, .btn-danger { width:100%; padding:12px; border-radius:10px; }
+}
+
+@media (max-width: 520px) {
+  /* móvil: más espacio y tap targets más grandes */
+  body { padding: 12px; }
+  .container-main { padding: 12px; }
+  .hero { padding: 12px; border-radius: 10px; font-size: 0.95rem; }
+
+  /* tarjetas y formularios más compactos pero con buen touch target */
+  .card { padding: 12px; border-radius: 10px; }
+  input[type="text"], input[type="date"], input[type="time"] { padding:12px; font-size:1rem; border-radius:10px; }
+
+  /* lista de alarmas: full width items apilados */
+  .list { gap:12px; }
+  .alarm-item { padding:10px; gap:8px; border-radius:10px; }
+  .alarm-title { font-size:1rem; }
+  .badge-time { padding:7px 10px; font-size:0.9rem; }
+
+  /* acciones apiladas y botones grandes */
+  .actions { flex-direction: column; align-items: stretch; width:100%; gap:10px; }
+  .btn, .btn-danger { width:100%; padding:14px; font-size:1rem; border-radius:10px; }
+
+  .badge-time { padding:8px 12px; font-size:0.95rem; }
+  .alarm-title { font-size:1.05rem; }
+}
+
+@media (max-width: 420px) {
+  /* pantallas muy pequeñas: reducir paddings para que encaje mejor */
+  body { padding: 10px; }
+  .container-main { padding: 8px; }
+  .hero { padding:10px; border-radius:8px; font-size:0.95rem; }
+
+  .card { padding:10px; border-radius:8px; }
+  input[type="text"], input[type="date"], input[type="time"] { padding:10px; font-size:0.95rem; border-radius:8px; }
+
+  .alarm-item { padding:12px; border-radius:10px; gap:8px; }
+  .actions { gap:8px; }
+
+  /* botones y footer para móviles muy pequeños */
+  button, .btn, .btn-danger { padding:12px; font-size:0.95rem; border-radius:8px; }
+  .footer { font-size:0.85rem; margin-top:14px; }
+}
+
+/* Tiny animation helpers */
+.fade-in { animation: fadeIn .28s ease forwards; opacity:0; }
+@keyframes fadeIn { to { opacity:1; } }
+
+/* Utilities */
+.text-muted { color:var(--muted); }
+.mb-1 { margin-bottom:8px; }
+.mb-2 { margin-bottom:12px; }
+.p-1 { padding:8px; }

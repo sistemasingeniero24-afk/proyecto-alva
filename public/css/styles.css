@@ -1,0 +1,51 @@
+:root{
+  --brand:#0d6efd;
+  --bg:#f5f7fb;
+}
+
+body{
+  background: linear-gradient(180deg, var(--bg), #e9eef8);
+  min-height:100vh;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  color:#222;
+}
+
+.navbar-brand{ font-weight:600; }
+
+.card{
+  border: none;
+  border-radius: 12px;
+}
+
+.card .card-body{
+  padding: 2rem;
+}
+
+input.form-control{
+  border-radius: 8px;
+  padding: .65rem .75rem;
+  box-shadow: none;
+  border: 1px solid #dde6f3;
+}
+
+.btn-primary{
+  background: var(--brand);
+  border: none;
+  border-radius: 8px;
+  padding: .6rem;
+}
+
+.btn-success{
+  background: #198754;
+  border: none;
+  border-radius: 8px;
+  padding: .6rem;
+}
+
+footer{
+  position: fixed;
+  bottom: 0;
+  left:0;
+  right:0;
+  background: transparent;
+}
